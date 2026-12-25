@@ -40,13 +40,13 @@ public class PeerToPeerServiceImpl implements PeerToPeerService {
             throw new NotValidAmountException("Cannot send money! because amount should be positive and cannot be zero!");
 
         if (sender.isBalanceNotEnough(sentAmount))
-            throw new InsufficientFundException("Cannot deposit! insufficient funds!");
+            throw new InsufficientFundException("Cannot send money! Insufficient funds!");
 
         if (peerToPeerValidator.reachedLimitAmountPerDay(sender, sentAmount))
             throw new LimitExceptionPerDayException("Cannot send money! Because you already reached the sent amount limit per day which is " + PeerToPeerValidator.PEER_TO_PEER_LIMIT_PER_DAY);
 
-        float p2pFee = feeService.getP2pFee(sentAmount);
-        BigDecimal finalSentAmount = sentAmount.subtract(new BigDecimal(p2pFee));
+        BigDecimal p2pFee = feeService.getP2pFee(sentAmount);
+        BigDecimal finalSentAmount = sentAmount.subtract(p2pFee);
         BigDecimal senderOldBalance = sender.getBalance();
         BigDecimal receiverOldBalance = receiver.getBalance();
 

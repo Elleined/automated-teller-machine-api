@@ -1,5 +1,6 @@
 package com.elleined.atmmachineapi.service.user;
 
+import com.elleined.atmmachineapi.exception.resource.DuplicateResourceException;
 import com.elleined.atmmachineapi.exception.resource.ResourceNotFoundException;
 import com.elleined.atmmachineapi.jwt.JWTService;
 import com.elleined.atmmachineapi.mapper.UserMapper;
@@ -46,6 +47,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User save(String name, String email, String password) {
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new DuplicateResourceException("User with email of " + email + " already exists!");
+        }
+
         String encodedPassword = passwordEncoder.encode(password);
         User user = userMapper.toEntity(name, email, encodedPassword);
 
@@ -62,11 +67,5 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getByUUID(String uuid) throws ResourceNotFoundException {
         return userRepository.findByUUID(uuid).orElseThrow(() -> new ResourceNotFoundException("User with UUID of " + uuid + " does not exists!"));
-    }
-
-    @Override
-    public User getByJWT(String jwt) throws ResourceNotFoundException {
-        String email = jwtService.getEmail(jwt);
-        return userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User with email of " + email + " doesn't exists!"));
     }
 }

@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public abstract class TransactionDTO extends DTO {
     private String trn;
     private BigDecimal amount;

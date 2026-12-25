@@ -28,18 +28,11 @@ public class DepositValidator implements ATMLimitValidator, ATMLimitPerDayValida
 
     @Override
     public boolean reachedLimitAmountPerDay(User currentUser, BigDecimal amount) {
-        final LocalDateTime currentDateTimeMidnight = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        final LocalDateTime currentDateTimeMidnight = startOfToday();
         final LocalDateTime tomorrowMidnight = currentDateTimeMidnight.plusDays(1);
         List<DepositTransaction> depositTransactionsByDateRange = depositTransactionRepository.findAllByDateRange(currentUser, currentDateTimeMidnight, tomorrowMidnight);
 
-        BigDecimal totalDepositAmountByDateRange = depositTransactionsByDateRange.stream()
-                .map(Transaction::getAmount)
-                .reduce(new BigDecimal(0), BigDecimal::add);
-
-        int comparisonResult = totalDepositAmountByDateRange.add(amount)
-                .compareTo(new BigDecimal(DEPOSIT_LIMIT_PER_DAY));
-
-        return comparisonResult >= 0;
+        return hasExceededDailyLimit(depositTransactionsByDateRange, amount, DEPOSIT_LIMIT_PER_DAY);
     }
 
     @Override

@@ -7,7 +7,7 @@ public interface FeeService {
     int WITHDRAWAL_FEE_PERCENTAGE = 2;
     int P2P_FEE_PERCENTAGE = 2;
 
-    float getWithdrawalFee(BigDecimal withdrawalAmount);
-    float getDepositFee(BigDecimal depositedAmount);
-    float getP2pFee(BigDecimal sentAmount);
+    BigDecimal getWithdrawalFee(BigDecimal withdrawalAmount);
+    BigDecimal getDepositFee(BigDecimal depositedAmount);
+    BigDecimal getP2pFee(BigDecimal sentAmount);
 }

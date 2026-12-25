@@ -39,17 +39,10 @@ public class WithdrawValidator implements ATMLimitValidator, ATMLimitPerDayValid
 
     @Override
     public boolean reachedLimitAmountPerDay(User currentUser, BigDecimal amount) {
-        final LocalDateTime currentDateTimeMidnight = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        final LocalDateTime currentDateTimeMidnight = startOfToday();
         final LocalDateTime tomorrowMidnight = currentDateTimeMidnight.plusDays(1);
         List<WithdrawTransaction> withdrawTransactionsByDateRange = withdrawTransactionRepository.findAllByDateRange(currentUser, currentDateTimeMidnight, tomorrowMidnight);
 
-        BigDecimal totalWithdrawAmountByDateRange = withdrawTransactionsByDateRange.stream()
-                .map(Transaction::getAmount)
-                .reduce(new BigDecimal(0), BigDecimal::add);
-
-        int comparisonResult = totalWithdrawAmountByDateRange.add(amount)
-                .compareTo(new BigDecimal(WITHDRAWAL_LIMIT_PER_DAY));
-
-        return comparisonResult >= 0;
+        return hasExceededDailyLimit(withdrawTransactionsByDateRange, amount, WITHDRAWAL_LIMIT_PER_DAY);
     }
 }
