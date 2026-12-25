@@ -8,10 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
+import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.function.Function;
@@ -19,17 +17,16 @@ import java.util.function.Function;
 @Service
 public class JWTService {
   private final String key;
+  private final long expiration;
+  private final long refreshExpiration;
 
-  @Value("${application.security.jwt.expiration}")
-  private long expiration;
-
-  @Value("${application.security.jwt.refresh-token.expiration}")
-  private long refreshExpiration;
-
-  public JWTService() throws NoSuchAlgorithmException {
-    KeyGenerator keyGenerator = KeyGenerator.getInstance("HmacSHA256");
-    SecretKey secretKey = keyGenerator.generateKey();
-    key = Base64.getEncoder().encodeToString(secretKey.getEncoded());
+  public JWTService(
+          @Value("${application.security.jwt.secret-key}") String key,
+          @Value("${application.security.jwt.expiration}") long expiration,
+          @Value("${application.security.jwt.refresh-token.expiration}") long refreshExpiration) {
+    this.key = key;
+    this.expiration = expiration;
+    this.refreshExpiration = refreshExpiration;
   }
 
   private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -45,23 +42,24 @@ public class JWTService {
     return generateToken(email, refreshExpiration);
   }
 
-  private String generateToken(String email, long expiration) {
+  private String generateToken(String email, long expirationMillis) {
+    Instant now = Instant.now();
     return Jwts.builder()
             .claims(new HashMap<>())
             .subject(email)
-            .issuedAt(new Date(System.currentTimeMillis()))
-            .expiration(new Date(System.currentTimeMillis() + expiration))
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(now.plusMillis(expirationMillis)))
             .signWith(getSignInKey())
             .compact();
   }
 
   public boolean isTokenValid(String token, UserDetails userDetails) {
     final String email = this.getEmail(token);
-    return (email.equals(userDetails.getUsername())) && !isTokenExpired(token.substring(7));
+    return email.equals(userDetails.getUsername()) && !isTokenExpired(token.substring(7));
   }
 
   private boolean isTokenExpired(String token) {
-    return extractExpiration(token).before(new Date());
+    return extractExpiration(token).toInstant().isBefore(Instant.now());
   }
 
   private Date extractExpiration(String token) {

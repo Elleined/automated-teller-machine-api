@@ -11,7 +11,6 @@ public interface UserService {
 
     User getById(int userId) throws ResourceNotFoundException;
     User getByUUID(String uuid) throws ResourceNotFoundException;
-    User getByJWT(String jwt) throws ResourceNotFoundException;
 
 
     boolean isExists(int id);

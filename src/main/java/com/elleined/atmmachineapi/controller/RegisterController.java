@@ -5,9 +5,11 @@ import com.elleined.atmmachineapi.mapper.UserMapper;
 import com.elleined.atmmachineapi.model.User;
 import com.elleined.atmmachineapi.service.user.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,6 +20,7 @@ public class RegisterController {
     private final UserMapper userMapper;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public UserDTO save(@RequestParam("name") String name,
                         @RequestParam("email") String email,
                         @RequestParam("password") String password) {

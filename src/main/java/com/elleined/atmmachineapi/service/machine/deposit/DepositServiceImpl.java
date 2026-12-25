@@ -38,17 +38,17 @@ public class DepositServiceImpl implements DepositService {
             throw new NotValidAmountException("Cannot deposit! because amount should be positive and cannot be zero!");
 
         if (depositValidator.isBelowMinimum(depositedAmount))
-            throw new ATMMaximumAmountException("Cannot deposit! because you are trying to deposit an amount that is below minimum which is " + DepositValidator.MINIMUM_DEPOSIT_AMOUNT);
+            throw new ATMMinimumAmountException("Cannot deposit! because you are trying to deposit an amount that is below minimum which is " + DepositValidator.MINIMUM_DEPOSIT_AMOUNT);
 
         if (depositValidator.isAboveMaximum(depositedAmount))
-            throw new ATMMinimumAmountException("Cannot deposit! because you are trying to deposit an amount that is greater than to deposit limit which is " + DepositValidator.DEPOSIT_LIMIT_PER_DAY);
+            throw new ATMMaximumAmountException("Cannot deposit! because you are trying to deposit an amount that is greater than maximum deposit amount which is " + DepositValidator.MAXIMUM_DEPOSIT_AMOUNT);
 
         if (depositValidator.reachedLimitAmountPerDay(currentUser, depositedAmount))
             throw new LimitExceptionPerDayException("Cannot deposit! because you've already reached limit per day!");
 
         BigDecimal oldBalance = currentUser.getBalance();
-        float depositFee = feeService.getDepositFee(depositedAmount);
-        BigDecimal finalDepositedAmount = depositedAmount.subtract(new BigDecimal(depositFee));
+        BigDecimal depositFee = feeService.getDepositFee(depositedAmount);
+        BigDecimal finalDepositedAmount = depositedAmount.subtract(depositFee);
         currentUser.setBalance(oldBalance.add(finalDepositedAmount));
 
         userRepository.save(currentUser);
