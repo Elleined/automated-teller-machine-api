@@ -10,6 +10,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class WithdrawTransactionDTO extends TransactionDTO {
     private UserDTO userDTO;
 }

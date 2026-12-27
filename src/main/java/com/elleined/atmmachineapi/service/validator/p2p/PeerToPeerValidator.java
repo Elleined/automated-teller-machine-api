@@ -25,17 +25,10 @@ public class PeerToPeerValidator implements ATMLimitPerDayValidator, ATMValidato
 
     @Override
     public boolean reachedLimitAmountPerDay(User sender, BigDecimal amount) {
-        final LocalDateTime currentDateTimeMidnight = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        final LocalDateTime currentDateTimeMidnight = startOfToday();
         final LocalDateTime tomorrowMidnight = currentDateTimeMidnight.plusDays(1);
         List<PeerToPeerTransaction> sentMoneyTransactionByDateRange = peerToPeerTransactionRepository.findAllByDateRange(sender, currentDateTimeMidnight, tomorrowMidnight);
 
-        BigDecimal totalSentAmountByDateRange = sentMoneyTransactionByDateRange.stream()
-                .map(Transaction::getAmount)
-                .reduce(new BigDecimal(0), BigDecimal::add);
-
-        int comparisonResult = totalSentAmountByDateRange.add(amount)
-                .compareTo(new BigDecimal(PEER_TO_PEER_LIMIT_PER_DAY));
-
-        return comparisonResult >= 0;
+        return hasExceededDailyLimit(sentMoneyTransactionByDateRange, amount, PEER_TO_PEER_LIMIT_PER_DAY);
     }
 }

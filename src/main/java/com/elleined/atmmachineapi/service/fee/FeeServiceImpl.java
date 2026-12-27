@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -13,18 +14,25 @@ import java.math.BigDecimal;
 @Service
 public class FeeServiceImpl implements FeeService {
 
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
     @Override
-    public float getWithdrawalFee(BigDecimal withdrawalAmount) {
-        return (withdrawalAmount.intValue() * (WITHDRAWAL_FEE_PERCENTAGE / 100f));
+    public BigDecimal getWithdrawalFee(BigDecimal withdrawalAmount) {
+        return calculatePercentage(withdrawalAmount, WITHDRAWAL_FEE_PERCENTAGE);
     }
 
     @Override
-    public float getDepositFee(BigDecimal depositedAmount) {
-        return (depositedAmount.intValue() * (DEPOSIT_FEE_PERCENTAGE / 100f));
+    public BigDecimal getDepositFee(BigDecimal depositedAmount) {
+        return calculatePercentage(depositedAmount, DEPOSIT_FEE_PERCENTAGE);
     }
 
     @Override
-    public float getP2pFee(BigDecimal sentAmount) {
-        return (sentAmount.intValue() * (P2P_FEE_PERCENTAGE / 100f));
+    public BigDecimal getP2pFee(BigDecimal sentAmount) {
+        return calculatePercentage(sentAmount, P2P_FEE_PERCENTAGE);
+    }
+
+    private BigDecimal calculatePercentage(BigDecimal amount, int percentage) {
+        return amount.multiply(BigDecimal.valueOf(percentage))
+                .divide(HUNDRED, 2, RoundingMode.HALF_UP);
     }
 }

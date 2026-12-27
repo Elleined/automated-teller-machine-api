@@ -10,20 +10,18 @@ import com.elleined.atmmachineapi.model.User;
 import com.elleined.atmmachineapi.service.transaction.deposit.DepositTransactionService;
 import com.elleined.atmmachineapi.service.transaction.p2p.PeerToPeerTransactionService;
 import com.elleined.atmmachineapi.service.transaction.withdraw.WithdrawTransactionService;
-import com.elleined.atmmachineapi.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class TransactionController {
-    private final UserService userService;
-
     private final WithdrawTransactionService withdrawTransactionService;
     private final WithdrawTransactionMapper withdrawTransactionMapper;
 
@@ -34,26 +32,23 @@ public class TransactionController {
     private final PeerToPeerTransactionMapper peerToPeerTransactionMapper;
 
     @GetMapping("/withdraw-transactions")
-    public Page<WithdrawTransactionDTO> getAllWithdrawalTransactions(@RequestHeader("Authorization") String jwt,
+    public Page<WithdrawTransactionDTO> getAllWithdrawalTransactions(@AuthenticationPrincipal User currentUser,
                                                                      @RequestParam(required = false, defaultValue = "1", value = "pageNumber") int pageNumber,
                                                                      @RequestParam(required = false, defaultValue = "5", value = "pageSize") int pageSize,
                                                                      @RequestParam(required = false, defaultValue = "ASC", value = "sortDirection") Sort.Direction direction,
                                                                      @RequestParam(required = false, defaultValue = "id", value = "sortBy") String sortBy) {
 
-        User currentUser = userService.getByJWT(jwt);
         Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, direction, sortBy);
-
         return withdrawTransactionService.getAll(currentUser, pageable)
                 .map(withdrawTransactionMapper::toDTO);
     }
 
     @GetMapping("/deposit-transactions")
-    public Page<DepositTransactionDTO> getAllDepositTransactions(@RequestHeader("Authorization") String jwt,
+    public Page<DepositTransactionDTO> getAllDepositTransactions(@AuthenticationPrincipal User currentUser,
                                                                  @RequestParam(required = false, defaultValue = "1", value = "pageNumber") int pageNumber,
                                                                  @RequestParam(required = false, defaultValue = "5", value = "pageSize") int pageSize,
                                                                  @RequestParam(required = false, defaultValue = "ASC", value = "sortDirection") Sort.Direction direction,
                                                                  @RequestParam(required = false, defaultValue = "id", value = "sortBy") String sortBy) {
-        User currentUser = userService.getByJWT(jwt);
 
         Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, direction, sortBy);
         return depositTransactionService.getAll(currentUser, pageable)
@@ -61,29 +56,26 @@ public class TransactionController {
     }
 
     @GetMapping("/receive-money-transactions")
-    public Page<PeerToPeerTransactionDTO> getAllReceiveMoneyTransactions(@RequestHeader("Authorization") String jwt,
+    public Page<PeerToPeerTransactionDTO> getAllReceiveMoneyTransactions(@AuthenticationPrincipal User currentUser,
                                                                          @RequestParam(required = false, defaultValue = "1", value = "pageNumber") int pageNumber,
                                                                          @RequestParam(required = false, defaultValue = "5", value = "pageSize") int pageSize,
                                                                          @RequestParam(required = false, defaultValue = "ASC", value = "sortDirection") Sort.Direction direction,
                                                                          @RequestParam(required = false, defaultValue = "id", value = "sortBy") String sortBy) {
-        User currentUser = userService.getByJWT(jwt);
-        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, direction, sortBy);
 
+        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, direction, sortBy);
         return peerToPeerTransactionService.getAllReceiveMoneyTransactions(currentUser, pageable)
                 .map(peerToPeerTransactionMapper::toDTO);
     }
 
     @GetMapping("/sent-money-transactions")
-    public Page<PeerToPeerTransactionDTO> getAllSentMoneyTransactions(@RequestHeader("Authorization") String jwt,
+    public Page<PeerToPeerTransactionDTO> getAllSentMoneyTransactions(@AuthenticationPrincipal User currentUser,
                                                                       @RequestParam(required = false, defaultValue = "1", value = "pageNumber") int pageNumber,
                                                                       @RequestParam(required = false, defaultValue = "5", value = "pageSize") int pageSize,
                                                                       @RequestParam(required = false, defaultValue = "ASC", value = "sortDirection") Sort.Direction direction,
                                                                       @RequestParam(required = false, defaultValue = "id", value = "sortBy") String sortBy) {
 
-        User currentUser = userService.getByJWT(jwt);
         Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, direction, sortBy);
-
-        return peerToPeerTransactionService.getAllReceiveMoneyTransactions(currentUser, pageable)
+        return peerToPeerTransactionService.getAllSentMoneyTransactions(currentUser, pageable)
                 .map(peerToPeerTransactionMapper::toDTO);
     }
 }

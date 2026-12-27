@@ -10,6 +10,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class PeerToPeerTransactionDTO extends TransactionDTO {
     private UserDTO senderDTO;
     private UserDTO receiverDTO;

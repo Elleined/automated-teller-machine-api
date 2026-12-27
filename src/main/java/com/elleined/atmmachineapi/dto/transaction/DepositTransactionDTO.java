@@ -11,6 +11,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class DepositTransactionDTO extends TransactionDTO {
     private UserDTO userDTO;
 }

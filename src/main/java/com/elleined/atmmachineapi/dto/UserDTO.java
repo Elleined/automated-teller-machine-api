@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
+@SuppressWarnings("NullAway.Init")
 public class UserDTO extends DTO {
     private String name;
     private String email;

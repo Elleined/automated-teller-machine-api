@@ -52,8 +52,8 @@ public class WithdrawServiceImpl implements WithdrawService {
             throw new LimitExceptionPerDayException("Cannot withdraw! You already reached withdrawal limit per day which is " + WithdrawValidator.WITHDRAWAL_LIMIT_PER_DAY);
 
         BigDecimal oldBalance = currentUser.getBalance();
-        float withdrawalFee = feeService.getWithdrawalFee(withdrawalAmount);
-        BigDecimal finalWithdrawalAmount = withdrawalAmount.subtract(new BigDecimal(withdrawalFee));
+        BigDecimal withdrawalFee = feeService.getWithdrawalFee(withdrawalAmount);
+        BigDecimal finalWithdrawalAmount = withdrawalAmount.subtract(withdrawalFee);
         currentUser.setBalance(oldBalance.subtract(withdrawalAmount));
 
         userRepository.save(currentUser);

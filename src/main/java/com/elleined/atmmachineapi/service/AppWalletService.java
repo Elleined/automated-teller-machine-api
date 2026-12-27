@@ -16,10 +16,10 @@ import java.math.BigDecimal;
 public class AppWalletService {
     private final AppWalletRepository appWalletRepository;
 
-    public <T> void addAndSaveBalance(T t) {
+    public void addAndSaveBalance(BigDecimal amount) {
         AppWallet appWallet = appWalletRepository.findById(1).orElseThrow();
         BigDecimal oldAppWalletBalance = appWallet.getBalance();
-        BigDecimal newAppWalletBalance = oldAppWalletBalance.add(new BigDecimal(String.valueOf(t)));
+        BigDecimal newAppWalletBalance = oldAppWalletBalance.add(amount);
         appWallet.setBalance(newAppWalletBalance);
 
         appWalletRepository.save(appWallet);
