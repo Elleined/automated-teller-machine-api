@@ -1,46 +1,44 @@
 package com.elleined.atmmachineapi.controller;
 
-import com.elleined.atmmachineapi.dto.APIResponse;
 import com.elleined.atmmachineapi.exception.ATMException;
 import com.elleined.atmmachineapi.exception.resource.DuplicateResourceException;
 import com.elleined.atmmachineapi.exception.resource.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.validation.BindException;
 import org.springframework.validation.ObjectError;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class ExceptionController {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<APIResponse> handleResourceNotFoundException(ResourceNotFoundException ex) {
-        var response = new APIResponse(HttpStatus.NOT_FOUND, Objects.requireNonNullElse(ex.getMessage(), "Resource not found"));
-        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    public ProblemDetail handleResourceNotFoundException(ResourceNotFoundException ex) {
+        String detail = Objects.requireNonNullElse(ex.getMessage(), "Resource not found");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, detail);
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<APIResponse> handleDuplicateResourceException(DuplicateResourceException ex) {
-        var response = new APIResponse(HttpStatus.CONFLICT, Objects.requireNonNullElse(ex.getMessage(), "Resource already exists"));
-        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    public ProblemDetail handleDuplicateResourceException(DuplicateResourceException ex) {
+        String detail = Objects.requireNonNullElse(ex.getMessage(), "Resource already exists");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
     }
 
-    @ExceptionHandler(ATMException.class)
-    public ResponseEntity<APIResponse> handleIllegalArgumentException(RuntimeException ex) {
-        var response = new APIResponse(HttpStatus.BAD_REQUEST, Objects.requireNonNullElse(ex.getMessage(), "Bad request"));
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(BindException.class)
-    public ResponseEntity<List<APIResponse>> handleBindException(BindException ex) {
-        List<APIResponse> errors = ex.getBindingResult().getAllErrors().stream()
-                .map(ObjectError::getDefaultMessage)
-                .map(errorMessage -> new APIResponse(HttpStatus.BAD_REQUEST, errorMessage))
-                .toList();
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    @ExceptionHandler({ATMException.class, BindException.class})
+    public ProblemDetail handleBadRequest(Exception ex) {
+        String detail = ex instanceof BindException bindException
+                ? bindException.getBindingResult().getAllErrors().stream()
+                        .map(ObjectError::getDefaultMessage)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.joining("; "))
+                : Objects.requireNonNullElse(ex.getMessage(), "Bad request");
+        if (detail.isBlank()) {
+            detail = "Bad request";
+        }
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
     }
 }
