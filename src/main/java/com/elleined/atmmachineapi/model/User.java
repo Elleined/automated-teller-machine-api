@@ -68,8 +68,8 @@ public class User extends PrimaryKeyIdentity implements UserDetails {
     @OneToMany(mappedBy = "user")
     List<DepositTransaction> depositTransactions;
 
-    public <T> boolean isBalanceNotEnough(T t) {
-        return this.getBalance().compareTo(new BigDecimal(String.valueOf(t))) < 0;
+    public boolean isBalanceNotEnough(BigDecimal amount) {
+        return this.getBalance().compareTo(amount) < 0;
     }
 
     public boolean isSendingToHimSelf(User receiver) {

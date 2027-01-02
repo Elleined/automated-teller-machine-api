@@ -5,12 +5,12 @@ REST API built with Java 25 and Spring Boot providing core ATM Machine functiona
 ## Tech Stack
 
 - **Java:** 25 (Eclipse Temurin)
-- **Framework:** Spring Boot 4.2.0 (Spring WebMVC, Spring Data JPA, Spring Security, Spring Validation, Spring Boot Actuator)
+- **Framework:** Spring Boot 4.2.1 (Spring WebMVC, Spring Data JPA, Spring Security, Spring Validation, Spring Boot Actuator)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, wrapper included)
 - **Database:** MySQL 8
-- **Authentication:** JWT (`jjwt` 0.12.6)
-- **Mapping & Boilerplate:** MapStruct 1.5.5.Final, Lombok 1.18.48
-- **API Documentation:** Springdoc OpenAPI 3.3.0 (Swagger UI)
+- **Authentication:** JWT (`jjwt` 0.13.0)
+- **Mapping & Boilerplate:** MapStruct 1.6.3, Lombok 1.18.48
+- **API Documentation:** Springdoc OpenAPI 3.3.1 (Swagger UI)
 - **Static Analysis:** Error Prone 4.4.0 (`error_prone_core` 2.54.0), NullAway 0.14.4 (JSpecify mode)
 - **Containerization:** Docker & Docker Compose
 
@@ -68,6 +68,8 @@ The Gradle wrapper (`./gradlew` / `.\gradlew.bat`) is included, so a global Grad
 | `EXPIRATION` | `86400000` | `86400000` | JWT access token expiration (ms) |
 | `REFRESH_TOKEN_EXPIRATION` | `86400000` | `86400000` | JWT refresh token expiration (ms) |
 | `ALLOWED_ORIGINS` | Localhost frontend origins (comma-separated, no spaces) | Same or production frontend URLs | Allowed CORS origins (required in prod) |
+| `ALLOWED_METHODS` | `GET,POST` | `GET,POST` | Allowed CORS HTTP methods (comma-separated, no spaces; required in prod) |
+| `HEALTH_SHOW_DETAILS` | `always` | `never` | Controls Actuator health endpoint detail exposure |
 | `SPRING_OPENAPI_ENABLED` | `true` | `false` | Enables OpenAPI docs and Swagger UI |
 
 ### Docker Compose Variables

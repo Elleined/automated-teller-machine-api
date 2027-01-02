@@ -2,7 +2,6 @@ package com.elleined.atmmachineapi.config;
 
 import com.elleined.atmmachineapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,10 +9,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.core.GrantedAuthorityDefaults;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-@Slf4j
 @Configuration
 @RequiredArgsConstructor
 public class ApplicationConfiguration {
@@ -27,7 +26,7 @@ public class ApplicationConfiguration {
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> userRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException("User with email of " + username + " doesn't exists!"));
+                .orElseThrow(() -> new UsernameNotFoundException("User with email of " + username + " doesn't exist!"));
     }
 
     @Bean
