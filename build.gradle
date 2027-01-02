@@ -13,7 +13,7 @@ description = 'API that has ATM Machine functionalities'
 
 ext {
     lombokVersion = '1.18.48'
-    mapstructVersion = '1.6.3'
+    mapstructVersion = '1.7.0'
     lombokMapstructBindingVersion = '0.2.0'
     dataFakerVersion = '2.7.0'
     jwtVersion = '0.13.0'
